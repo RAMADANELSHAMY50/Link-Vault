@@ -20,7 +20,7 @@ export default function Input({
             <div className="flex justify-between">
                 <label
                     htmlFor={name}
-                    className="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-1.5"
+                    className="block text-xs font-semibold uppercase track text-text-secondary mb-1.5"
                 >
                     {label}
                 </label>
