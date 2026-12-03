@@ -72,14 +72,16 @@ export default function ForgetPassword() {
                     type="submit"
                     className="w-full h-11 bg-slate-100 hover:bg-white text-slate-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200"
                 >
-                    <UserPlus size={17} />
-                    Send Verification Code
+                        <UserPlus size={17} />
+                    <Link to="/reset-password" className="">
+                        Send Verification Code
+                    </Link>
                 </Button>
 
 
                 {/* Sign In */}
                 <p className="text-center text-xs text-text-secondary mt-8">
-                    
+
                     <Link
                         to="/login"
                         className="text-text-primary font-medium hover:underline inline-flex items-center gap-1"
