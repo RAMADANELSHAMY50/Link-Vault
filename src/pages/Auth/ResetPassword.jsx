@@ -85,14 +85,15 @@ export default function ResetPassword() {
                 </div>
 
                 {/* Verify Button */}
-                <Button
+                <Link
+                    to="/OTPVerification"
                     type="button"
                     className="w-full h-11 bg-slate-100 hover:bg-white text-slate-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200"
                 >
                     <ShieldCheck size={17} />
                     Verify & Continue
                     <ArrowRight size={13} />
-                </Button>
+                </Link>
 
                 {/* Resend Code */}
                 <p className="text-center text-xs text-text-secondary mt-6">

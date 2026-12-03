@@ -19,6 +19,7 @@
   --lv-text: #f1f5f9;
   --lv-text-secondary: #cad5e2;
   --lv-text-heading: #8ec5ff;
+  --lv-text-Verified_Email: #00D492;
 
   --lv-border: #1e293b;
   --lv-border-head: #1e3a8a;
@@ -71,6 +72,8 @@
   --color-text-primary: var(--lv-text);
   --color-text-secondary: var(--lv-text-secondary);
   --color-text-heading: var(--lv-text-heading);
+  --color-text-Verified_Email: var(--lv-text-Verified_Email);
+
 
   --color-border: var(--lv-border);
   --color-border-head: var(--lv-border-head);
