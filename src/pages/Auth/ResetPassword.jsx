@@ -51,12 +51,13 @@ export default function ResetPassword() {
                         </span>
                     </div>
 
-                    <button
+                    <Link
+                        to="/forget-password"
                         type="button"
                         className="text-xs text-text-heading font-medium hover:underline whitespace-nowrap"
                     >
                         Change Email
-                    </button>
+                    </Link>
 
                 </div>
 

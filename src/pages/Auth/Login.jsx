@@ -151,7 +151,7 @@ export default function Login() {
                 <p className="text-center text-xs text-text-secondary mt-8">
                     Don't have an account? {" "}
                     <Link
-                        to="/register"
+                        to="/"
                         className="text-text-primary font-medium hover:underline inline-flex items-center gap-1"
                     >
                         Create one now
