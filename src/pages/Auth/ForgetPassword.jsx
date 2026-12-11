@@ -11,7 +11,7 @@ import Input from "../../components/Auth/Input";
 import Form from "../../components/Auth/Form";
 import Button from "../../components/Auth/Button";
 
-import Password_Recovery from "../../assets/password_Recovery.png";
+import Password_Recovery from "../../assets/passwordRecovery.png";
 import toast from "react-hot-toast";
 import { useState } from "react";
 import { forgotPassword } from "../../services/authService";

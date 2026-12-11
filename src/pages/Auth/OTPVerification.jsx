@@ -10,7 +10,7 @@ import {
 import { useLocation } from "react-router-dom";
 
 
-import Identity_Verification from "../../assets/Identity_Verification.png";
+import Identity_Verification from "../../assets/identityVeriy.png";
 import { useEffect, useRef, useState } from "react";
 import { verifyOTP, resendOTP } from "../../services/authService"
 import toast from "react-hot-toast";

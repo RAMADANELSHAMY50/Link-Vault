@@ -16,7 +16,7 @@ import {
 import Input from "../../components/Auth/Input";
 import Button from "../../components/Auth/Button";
 
-import Password_Recovry from "../../assets/Password_Recovery.png";
+import Password_Recovry from "../../assets/passwordRecovery.png";
 import { resetPassword } from "../../services/authService";
 import toast from "react-hot-toast";
 
