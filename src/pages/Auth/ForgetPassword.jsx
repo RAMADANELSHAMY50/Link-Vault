@@ -1,9 +1,8 @@
 
-import { Link } from "react-router-dom";
-import { Field } from "formik";
+import { Link, useNavigate } from "react-router-dom";
+import * as YUP from "yup";
 import {
     Mail,
-    Lock,
     UserPlus,
     ArrowLeft,
 } from "lucide-react";
@@ -13,17 +12,61 @@ import Form from "../../components/Auth/Form";
 import Button from "../../components/Auth/Button";
 
 import Password_Recovery from "../../assets/password_Recovery.png";
+import toast from "react-hot-toast";
+import { useState } from "react";
+import { forgotPassword } from "../../services/authService";
 
 export default function ForgetPassword() {
+    const [isLoading, setisLoding] = useState(false);
+    const navigate = useNavigate();
 
 
     const initialValues = {
         email: "",
     };
 
-    const handleSubmit = (values) => {
-        console.log(values);
+    const handleSubmit = async (values) => {
+        if (isLoading) return;
+
+        try {
+            setisLoding(true);
+
+            const response = await forgotPassword({
+                email: values.email,
+            });
+
+            console.log("Forgot Password Response:", response.data);
+
+            toast.success(
+                response.data?.message || "Verification code sent successfully."
+            );
+
+            navigate("/OTPVerification", {
+                state: { 
+                    email: values.email,
+                    from: "forgot-password",
+                 }
+            });
+
+        } catch (error) {
+            const message = error.response?.data?.message;
+
+            toast.error(message || "Failed to send verification code.");
+
+            console.error(
+                "Forgot Password Error:",
+                error.response?.data || error
+            );
+
+        } finally {
+            setisLoding(false);
+        }
     };
+    const forgotPasswordSchema = YUP.object({
+        email: YUP.string()
+            .email("Invalid email address")
+            .required("Email is required"),
+    });
 
     return (
         <main className="min-h-screen bg-background flex flex-col items-center justify-center px-4 py-10">
@@ -42,7 +85,7 @@ export default function ForgetPassword() {
 
                 <p className="text-sm leading-6 text-text-secondary">
                     Forgot your password? Enter your email address and we will
-                    send you a 6-digit verification code to reset it.
+                    send you a 4-digit verification code to reset it.
                 </p>
 
             </header>
@@ -51,6 +94,7 @@ export default function ForgetPassword() {
             <Form
                 initialValues={initialValues}
                 handleSubmit={handleSubmit}
+                validationSchema={forgotPasswordSchema}
                 className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-xl"
             >
 
@@ -70,12 +114,13 @@ export default function ForgetPassword() {
                 {/* Reset Password Button */}
                 <Button
                     type="submit"
+                    disabled={isLoading}
                     className="w-full h-11 bg-slate-100 hover:bg-white text-slate-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200"
                 >
-                        <UserPlus size={17} />
-                    <Link to="/reset-password" className="">
-                        Send Verification Code
-                    </Link>
+                    <UserPlus size={17} />
+                    {isLoading ? "Sending Verification Code..." : "Send Verification Code"}
+
+
                 </Button>
 
 

@@ -1,17 +1,96 @@
-import { Link } from "react-router-dom";
+
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import * as YUP from "yup";
+
+import Form from "../../components/Auth/Form";
 
 import {
-    MailMinus ,
+    MailMinus,
     ArrowLeft,
-    ArrowRight,
-    ShieldCheck,
+    ShieldCheckIcon,
+    Lock,
+    KeyRound,
 } from "lucide-react";
 
+import Input from "../../components/Auth/Input";
 import Button from "../../components/Auth/Button";
 
-import Identity_Verification from "../../assets/Identity_Verification.png";
+import Password_Recovry from "../../assets/Password_Recovery.png";
+import { resetPassword } from "../../services/authService";
+import toast from "react-hot-toast";
 
 export default function ResetPassword() {
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+    const location = useLocation();
+    const email = location.state?.email;
+    const otp = location.state?.otp;
+    const navigate = useNavigate();
+
+    const [isLoading, setisLoading] = useState(false);
+
+    const initialValues = {
+        newPassword: "",
+        confirmNewPassword: "",
+    };
+
+    const handleReset = async (values) => {
+        if (isLoading) return;
+
+        if (!email || !otp) {
+            toast.error("Verification information is missing. Please try again.");
+            navigate("/forget-password");
+            return;
+        }
+
+        try {
+            setisLoading(true);
+
+            const response = await resetPassword({
+                email,
+                otp,
+                newPassword: values.newPassword,
+                confirmNewPassword: values.confirmNewPassword,
+            });
+
+            toast.success(
+                response.data?.message || "Password reset successfully!"
+            );
+
+            navigate("/login");
+
+        } catch (error) {
+            const message = error.response?.data?.message;
+
+            toast.error(message || "Failed to reset password.");
+
+            console.error(
+                "Reset Password Error:",
+                error.response?.data || error
+            );
+
+        } finally {
+            setisLoading(false);
+        }
+    };
+
+    const resetPasswordSchema = YUP.object({
+
+        newPassword: YUP.string()
+            .min(8, "Password must be at least 8 characters")
+            .matches(/[A-Z]/, "Must contain an uppercase letter")
+            .matches(/[a-z]/, "Must contain a lowercase letter")
+            .matches(/[0-9]/, "Must contain a number")
+            .matches(/[@$!%*?&]/, "Must contain a special character")
+            .required("New password is required"),
+
+        confirmNewPassword: YUP.string()
+            .oneOf([YUP.ref("newPassword")], "Passwords do not match")
+            .required("Please confirm your password"),
+    });
+
     return (
         <main className="min-h-screen bg-background flex flex-col items-center justify-center px-4 py-10">
 
@@ -20,108 +99,106 @@ export default function ResetPassword() {
 
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 mb-4 rounded-full border border-border-head bg-bg-heading text-text-heading text-xs font-medium">
                     <img
-                        src={Identity_Verification}
+                        src={Password_Recovry}
                         alt=""
                         className="w-4 h-4 object-contain"
                     />
-                    Identity Verification
+                    Security Verification
                 </div>
 
                 <h1 className="text-3xl font-extrabold text-text-primary mb-2 tracking-tight">
-                    Enter verification code
+                    Reset Your Password
                 </h1>
 
                 <p className="text-sm leading-6 text-text-secondary">
-                    We sent a 6-digit confirmation code to your email.
-                    Enter it below to verify your identity.
+                    Enter your 6-digit OTP code and choose a new secure
+                    password for your vault.
                 </p>
 
             </header>
 
-            {/* Verification Card */}
-            <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-xl">
+            {/* Reset Password Card */}
+            <Form
+                initialValues={initialValues}
+                handleSubmit={handleReset}
+                validationSchema={resetPasswordSchema}
+                className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-xl">
 
                 {/* Email Information */}
                 <div className="flex items-center justify-between gap-3 mb-6">
 
                     <div className="flex items-center gap-2 text-sm text-text-secondary min-w-0">
                         <MailMinus size={16} className="text-text-heading" />
+
                         <span className="truncate">
-                            alex@example.com
+                            {email}
                         </span>
                     </div>
 
-                    <Link
-                        to="/forget-password"
-                        type="button"
-                        className="text-xs text-text-heading font-medium hover:underline whitespace-nowrap"
-                    >
-                        Change Email
-                    </Link>
-
-                </div>
-
-                {/* OTP Inputs */}
-                <div className="mb-6">
-
-                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-300 mb-3 text-center">
-                        6-Digit Security Code
-                    </label>
-
-                    <div className="flex justify-between gap-2">
-
-                        {[1, 2, 3, 4, 5, 6].map((item) => (
-                            <input
-                                key={item}
-                                type="text"
-                                inputMode="numeric"
-                                maxLength={1}
-                                placeholder="0"
-                                className="w-full min-w-0 h-12 text-center text-lg font-bold bg-surface-secondary border border-border rounded-xl text-text-primary outline-none transition-all duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                            />
-                        ))}
-
+                    <div className="text-xs text-text-Verified_Email font-medium whitespace-nowrap flex items-center gap-1">
+                        <ShieldCheckIcon size={16} />
+                        Verified Email
                     </div>
 
                 </div>
 
-                {/* Verify Button */}
-                <Link
-                    to="/OTPVerification"
-                    type="button"
-                    className="w-full h-11 bg-slate-100 hover:bg-white text-slate-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200"
-                >
-                    <ShieldCheck size={17} />
-                    Verify & Continue
-                    <ArrowRight size={13} />
-                </Link>
+                {/* Password Inputs */}
+                <div className="space-y-4">
 
-                {/* Resend Code */}
-                <p className="text-center text-xs text-text-secondary mt-6">
-                    Didn't receive the code?{" "}
-                    <button
-                        type="button"
-                        className="text-text-primary font-semibold hover:underline"
+                    <Input
+                        label="NEW PASSWORD"
+                        name="newPassword"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Enter new password"
+                        icon={Lock}
+                        showToggle
+                        showPassword={showPassword}
+                        onToggleVisibility={() =>
+                            setShowPassword(!showPassword)
+                        }
+                    />
+
+                    <Input
+                        label="CONFIRM NEW PASSWORD"
+                        name="confirmNewPassword"
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="Confirm your new password"
+                        icon={Lock}
+                        showToggle
+                        showPassword={showConfirmPassword}
+                        onToggleVisibility={() =>
+                            setShowConfirmPassword(!showConfirmPassword)
+                        }
+                    />
+
+                </div>
+
+                {/* Reset Password Button */}
+                <div className="mt-6">
+                    <Button
+                        type="submit"
+                        disabled={isLoading}
+                        className="w-full h-11 bg-slate-100 hover:bg-white text-slate-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200"
                     >
-                        Resend in 00:59
-                    </button>
-                </p>
+                        <KeyRound size={17} />
+                        {isLoading ? "Reseting Password..." : "Reset Password"}
+                    </Button>
+                </div>
 
                 {/* Back to Sign In */}
                 <p className="text-center text-xs text-text-secondary mt-6">
 
                     <Link
-                        to="/reset-password"
-                        type="button"
+                        to="/login"
                         className="text-text-primary font-medium hover:underline inline-flex items-center gap-1"
                     >
                         <ArrowLeft size={13} />
-                       Back to Request Code
+                        Remember your credentials? Sign In
                     </Link>
 
                 </p>
 
-            </div>
+            </Form>
 
         </main>
     );

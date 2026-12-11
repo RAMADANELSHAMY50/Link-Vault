@@ -1,7 +1,10 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Field } from "formik";
+import { Link, useNavigate  } from "react-router-dom";
+import toast from "react-hot-toast";
+import * as YUP from "yup";
+
+
 import {
     User,
     Mail,
@@ -15,10 +18,16 @@ import Form from "../../components/Auth/Form";
 import Button from "../../components/Auth/Button";
 
 import img from "../../assets/SVG.png";
+import Checkbox from "../../components/Auth/Checkbox";
+import { signup } from "../../services/authService";
+export default function Register() {
 
-export default function Login() {
+    // Password Visibility
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const navigate = useNavigate ();
+
+    // Initial Values
     const initialValues = {
         fullName: "",
         email: "",
@@ -27,9 +36,61 @@ export default function Login() {
         acceptedTerms: false,
     };
 
-    const handleSubmit = (values) => {
-        console.log(values);
+    // Handle Register
+    const handleRegister = async (values) => {
+
+        try {
+            if (values.password !== values.confirmPassword) {
+                toast.error("Passwords do not match.");
+                console.log("Passwords do not match.");
+                return;
+            } else {
+                const response = await signup({
+                    name: values.fullName,
+                    email: values.email,
+                    password: values.password,
+                    confirmPassword: values.confirmPassword,
+                });
+
+                toast.success("Account created successfully!")
+                console.log(response.data);
+                navigate("/OTPVerification", {
+                    state: {
+                        email: values.email,
+                        from: "register",
+                    },
+                });
+
+
+            }
+        } catch (error) {
+            toast.error("Failed to create account.");
+            console.log("Status:", error.response?.status);
+            console.log("Backend Message:", error.response?.data);
+        }
+
     };
+
+    // Validation Schema
+    const registerSchema = YUP.object({
+        fullName: YUP.string()
+            .required("Full name is required"),
+
+        email: YUP.string()
+            .email("Invalid email address")
+            .required("Email is required"),
+
+        password: YUP.string()
+            .min(8, "Password must be at least 8 characters")
+            .required("Password is required"),
+
+        confirmPassword: YUP.string()
+            .oneOf([YUP.ref("password")], "Passwords do not match")
+            .required("Confirm password is required"),
+
+        acceptedTerms: YUP.boolean()
+            .oneOf([true], "You must accept the terms"),
+    });
 
     return (
         <main className="min-h-screen bg-background flex flex-col items-center justify-center px-4 py-10">
@@ -56,20 +117,22 @@ export default function Login() {
             {/* Register Form */}
             <Form
                 initialValues={initialValues}
-                handleSubmit={handleSubmit}
+                handleSubmit={handleRegister}
+                validationSchema={registerSchema}
                 className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-xl"
             >
 
                 <div className="space-y-4">
 
+                    {/* Full Name */}
                     <Input
                         label="Full Name"
                         name="fullName"
-                        type="text"
                         placeholder="Sarah Connor"
                         icon={User}
                     />
 
+                    {/* Email */}
                     <Input
                         label="Email Address"
                         name="email"
@@ -78,21 +141,23 @@ export default function Login() {
                         icon={Mail}
                     />
 
+                    {/* Password */}
                     <Input
                         label="Password"
                         name="password"
-                        type={showPassword ? "text" : "password"}
                         placeholder="At least 8 characters"
                         icon={Lock}
                         showToggle
                         showPassword={showPassword}
-                        onToggleVisibility={() => setShowPassword(!showPassword)}
+                        onToggleVisibility={() =>
+                            setShowPassword(!showPassword)
+                        }
                     />
 
+                    {/* Confirm Password */}
                     <Input
                         label="Confirm Password"
                         name="confirmPassword"
-                        type={showConfirmPassword ? "text" : "password"}
                         placeholder="Repeat your password"
                         icon={Lock}
                         showToggle
@@ -105,34 +170,28 @@ export default function Login() {
                 </div>
 
                 {/* Terms */}
-                <div className="mt-4 mb-4">
-                    <label className="flex items-start gap-2 text-xs text-text-secondary cursor-pointer">
 
-                        <Field
-                            type="checkbox"
-                            name="acceptedTerms"
-                            className="mt-0.5 w-4 h-4 shrink-0 accent-blue-500 cursor-pointer"
-                        />
+                <Checkbox name="acceptedTerms">
 
-                        <span>
-                            I agree to LinkVault's{" "}
-                            <Link
-                                to="/terms"
-                                className="text-text-primary underline underline-offset-2"
-                            >
-                                Terms of Service
-                            </Link>
-                            {" "}and{" "}
-                            <Link
-                                to="/privacy"
-                                className="text-text-primary underline underline-offset-2"
-                            >
-                                Privacy Policy
-                            </Link>.
-                        </span>
+                    I agree to LinkVault's{" "}
 
-                    </label>
-                </div>
+                    <Link
+                        to="/terms"
+                        className="text-text-primary underline underline-offset-2"
+                    >
+                        Terms of Service
+                    </Link>
+
+                    {" "}and{" "}
+
+                    <Link
+                        to="/privacy"
+                        className="text-text-primary underline underline-offset-2"
+                    >
+                        Privacy Policy
+                    </Link>.
+
+                </Checkbox>
 
                 {/* Create Account */}
                 <Button
@@ -146,9 +205,11 @@ export default function Login() {
                 {/* Divider */}
                 <div className="flex items-center gap-3 my-6">
                     <div className="h-px bg-border flex-1" />
+
                     <span className="text-xs text-text-secondary whitespace-nowrap">
                         OR SIGN UP WITH
                     </span>
+
                     <div className="h-px bg-border flex-1" />
                 </div>
 
@@ -159,7 +220,9 @@ export default function Login() {
                         type="button"
                         className="h-10 bg-surface-secondary hover:bg-badge rounded-xl flex items-center justify-center gap-2 text-xs text-text-primary transition-colors"
                     >
-                        <span className="font-bold text-base text-blue-500">G</span>
+                        <span className="font-bold text-base text-blue-500">
+                            G
+                        </span>
                         Google
                     </Button>
 

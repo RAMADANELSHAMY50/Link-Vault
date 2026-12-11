@@ -1,7 +1,8 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Field } from "formik";
+import { Link, useNavigate } from "react-router-dom";
+import * as YUP from "yup";
+
 import {
     User,
     Mail,
@@ -10,25 +11,76 @@ import {
     ArrowRight,
 } from "lucide-react";
 
+import { login } from "../../services/authService"
+
 import Input from "../../components/Auth/Input";
 import Form from "../../components/Auth/Form";
 import Button from "../../components/Auth/Button";
 
 import sign from "../../assets/sign.png";
+import Checkbox from "../../components/Auth/Checkbox";
+import toast from "react-hot-toast";
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const navigate= useNavigate();
 
 
     const initialValues = {
         email: "",
         password: "",
-        acceptedTerms: false,
+        rememberMe: false,
     };
 
-    const handleSubmit = (values) => {
-        console.log(values);
+
+    const handleLogin = async (values) => {
+        if(isLoading)return
+        try {
+            setIsLoading(true)
+            const response = await login({
+                email: values.email,
+                password: values.password,
+            });
+
+            console.log("Login Response:", response.data);
+            const {accessToken} =response.data;
+            if(!accessToken){
+                toast.error("Access token was not returned")
+            }
+
+            localStorage.setItem("accessToken", accessToken);
+            toast.success("login successfull")
+            navigate("/home")
+
+
+        } catch (error) {
+            const message = error.response?.data?.message;
+
+            toast.error(message || "Login failed.");
+
+            console.error(
+                "Login Error:",
+                error.response?.data || error
+            );
+        }finally{
+            setIsLoading(false);
+        }
     };
+
+
+
+    const loginSchema = YUP.object({
+        email: YUP.string()
+            .email("Invalid email address")
+            .required("Email is required"),
+
+        password: YUP.string()
+            .required("Password is required"),
+
+        rememberMe: YUP.boolean(),
+    });
 
     return (
         <main className="min-h-screen bg-background flex flex-col items-center justify-center px-4 py-10">
@@ -55,7 +107,8 @@ export default function Login() {
             {/* Register Form */}
             <Form
                 initialValues={initialValues}
-                handleSubmit={handleSubmit}
+                validationSchema={loginSchema}
+                handleSubmit={handleLogin}
                 className="w-full max-w-md bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-xl"
             >
 
@@ -84,7 +137,7 @@ export default function Login() {
                 </div>
 
                 {/* Terms */}
-                <div className="mt-4 mb-4">
+                {/* <div className="mt-4 mb-4">
                     <label className="flex items-start gap-2 text-xs text-text-secondary cursor-pointer">
 
                         <Field
@@ -98,15 +151,21 @@ export default function Login() {
                         </span>
 
                     </label>
-                </div>
+                </div> */}
+                <Checkbox name="rememberMe">
+                    <span >
+                        Remember me on this device
+                    </span>
+                </Checkbox>
 
                 {/* Create Account */}
                 <Button
                     type="submit"
+                    disabled={isLoading}
                     className="w-full h-11 bg-slate-100 hover:bg-white text-slate-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200"
                 >
                     <UserPlus size={17} />
-                    Sign In
+                    {isLoading?"Signing in... ":"Sign In"}
                 </Button>
 
                 {/* Divider */}
@@ -163,4 +222,5 @@ export default function Login() {
 
         </main>
     );
+
 }
