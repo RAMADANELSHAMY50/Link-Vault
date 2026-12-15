@@ -26,12 +26,12 @@ export default function ResetPassword() {
 
     const location = useLocation();
     const email = location.state?.email;
-    const otp = location.state?.otp;
     const navigate = useNavigate();
 
     const [isLoading, setisLoading] = useState(false);
 
     const initialValues = {
+        otp: "",
         newPassword: "",
         confirmNewPassword: "",
     };
@@ -39,8 +39,8 @@ export default function ResetPassword() {
     const handleReset = async (values) => {
         if (isLoading) return;
 
-        if (!email || !otp) {
-            toast.error("Verification information is missing. Please try again.");
+        if (!email) {
+            toast.error("Email is missing. Please request a password reset again.");
             navigate("/forget-password");
             return;
         }
@@ -50,7 +50,7 @@ export default function ResetPassword() {
 
             const response = await resetPassword({
                 email,
-                otp,
+                otp: values.otp,
                 newPassword: values.newPassword,
                 confirmNewPassword: values.confirmNewPassword,
             });
@@ -77,6 +77,10 @@ export default function ResetPassword() {
     };
 
     const resetPasswordSchema = YUP.object({
+        otp: YUP.string()
+            .matches(/^\d{4}$/, "OTP must be exactly 4 digits")
+            .required("OTP is required"),
+
 
         newPassword: YUP.string()
             .min(8, "Password must be at least 8 characters")
@@ -111,8 +115,8 @@ export default function ResetPassword() {
                 </h1>
 
                 <p className="text-sm leading-6 text-text-secondary">
-                    Enter your 6-digit OTP code and choose a new secure
-                    password for your vault.
+                    Enter the 4-digit verification code sent to your email
+                    and choose a new secure password for your vault.
                 </p>
 
             </header>
@@ -137,13 +141,21 @@ export default function ResetPassword() {
 
                     <div className="text-xs text-text-Verified_Email font-medium whitespace-nowrap flex items-center gap-1">
                         <ShieldCheckIcon size={16} />
-                        Verified Email
+                        Reset Code Sent
                     </div>
 
                 </div>
 
                 {/* Password Inputs */}
                 <div className="space-y-4">
+
+                    <Input
+                        label="VERIFICATION CODE"
+                        name="otp"
+                        type="text"
+                        placeholder="Enter your 4-digit code"
+                        icon={KeyRound}
+                    />
 
                     <Input
                         label="NEW PASSWORD"
@@ -181,7 +193,7 @@ export default function ResetPassword() {
                         className="w-full h-11 bg-slate-100 hover:bg-white text-slate-900 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200"
                     >
                         <KeyRound size={17} />
-                        {isLoading ? "Reseting Password..." : "Reset Password"}
+                        {isLoading ? "Resetting Password..." : "Reset Password"}
                     </Button>
                 </div>
 

@@ -41,11 +41,10 @@ export default function ForgetPassword() {
                 response.data?.message || "Verification code sent successfully."
             );
 
-            navigate("/OTPVerification", {
-                state: { 
+            navigate("/reset-password", {
+                state: {
                     email: values.email,
-                    from: "forgot-password",
-                 }
+                },
             });
 
         } catch (error) {
